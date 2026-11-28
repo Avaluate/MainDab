@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using MainDabRedo.Execution.WRD;
+using System;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Windows;
 
 namespace MainDabRedo.Execution
@@ -16,25 +11,16 @@ namespace MainDabRedo.Execution
         {
             if (SelectedAPI.API == "Selected API: WeAreDevs API")
             {
-                // kill previous wrappers
-                try{ foreach (Process proc in Process.GetProcessesByName("MainDabWRDWrapper")) { proc.Kill();} } catch { }
-                try{ foreach (Process proc in Process.GetProcessesByName("WRDFakeServer")) { proc.Kill(); } } catch { }
-
-                Process.Start("MainDabWRDWrapper.exe");
-                Thread.Sleep(1000);
                 try
                 {
-                    var Response = SelectedAPI.NewPipe.SendRequest<InjectionRequest>("Inject", new InjectionRequest{AdditionalData = "blank"}); // blank
-                    Console.WriteLine($"injection result: {Response}");
-                    if (Response.InjectionSuccessful == true)
+                    string Error = WRDWrapper.Inject();
+                    if (Error == null)
                     {
                         return true;
                     }
-                    else
-                    {
-                        MessageBox.Show($"WRD injection failed: {Response.AdditionalData}");
-                        return false;
-                    }
+
+                    MessageBox.Show($"WRD injection failed: {Error}");
+                    return false;
                 }
                 catch (Exception ex)
                 {
@@ -57,10 +43,9 @@ namespace MainDabRedo.Execution
                 return;
             }
 
-            if (Execution.SelectedAPI.API == "Selected API: WeAreDevs API")
+            if (SelectedAPI.API == "Selected API: WeAreDevs API")
             {
-                Process[] pname1 = Process.GetProcessesByName("MainDabWRDWrapper");
-                if (pname1.Length < 1) 
+                if (!WRDWrapper.IsStarted)
                 {
                     MessageBox.Show("Please begin WRD injection first before attempting to execute a script");
                     return;
@@ -68,8 +53,7 @@ namespace MainDabRedo.Execution
 
                 try
                 {
-                    var Response = SelectedAPI.NewPipe.SendRequest<ExecutionRequest>("Execute", new ExecutionRequest { Script = script });
-                    Console.WriteLine($"execution result: {Response}");
+                    WRDWrapper.Execute(script);
                 }
                 catch (Exception ex)
                 {
@@ -79,14 +63,12 @@ namespace MainDabRedo.Execution
         }
 
         public static bool IsInjected()
-        {   
-            if (Execution.SelectedAPI.API == "Selected API: WeAreDevs API")
+        {
+            if (SelectedAPI.API == "Selected API: WeAreDevs API")
             {
                 try
                 {
-                    var Response = SelectedAPI.NewPipe.SendRequest<IsInjectedRequest>("IsInjected", new IsInjectedRequest{ AdditionalData = "blank" }); // blank
-                    Console.WriteLine($"isinjected result: {Response}");
-                    return Response.IsInjected;
+                    return WRDWrapper.IsInjected();
                 }
                 catch (Exception ex)
                 {
@@ -102,17 +84,10 @@ namespace MainDabRedo.Execution
 
         public static void Stop()
         {
-            if (Execution.SelectedAPI.API == "Selected API: WeAreDevs API")
+            if (SelectedAPI.API == "Selected API: WeAreDevs API")
             {
-                try
-                {
-                    foreach (Process proc in Process.GetProcessesByName("MainDabWRDWrapper"))
-                    {
-                        proc.Kill();
-                    }
-                }
-                catch { }
-            }    
+                WRDWrapper.Stop();
+            }
         }
     }
 }

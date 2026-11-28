@@ -9,6 +9,5 @@ namespace MainDabRedo.Execution
     class SelectedAPI
     {
         public static string API = "";
-        public static PipeSync NewPipe = new PipeSync("MainDabWRDWrapper");
     }
 }

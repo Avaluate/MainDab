@@ -1,46 +1,41 @@
-﻿/*
-  __  __       _       _____        _     
- |  \/  |     (_)     |  __ \      | |    
- | \  / | __ _ _ _ __ | |  | | __ _| |__  
- | |\/| |/ _` | | '_ \| |  | |/ _` | '_ \ 
- | |  | | (_| | | | | | |__| | (_| | |_) |
- |_|  |_|\__,_|_|_| |_|_____/ \__,_|_.__/ 
+/*
+     __  __       _       _____        _     
+    |  \/  |     (_)     |  __ \      | |    
+    | \  / | __ _ _ _ __ | |  | | __ _| |__  
+    | |\/| |/ _` | | '_ \| |  | |/ _` | '_ \ 
+    | |  | | (_| | | | | | |__| | (_| | |_) |
+    |_|  |_|\__,_|_|_| |_|_____/ \__,_|_.__/ 
                  
- https://github.com/Avaluate/MainDab
+    MainDab is a Roblox exploit frontend containing a key system bypass. Made in 2020, still
+    functioning in 2026.
 
- You can join MainDab's Discord server at https://maindab.org/discord (June 2025) 
- or Telegram at https://telegram.me/maindab (June 2025)
-                                          
- MainDab, Main_EX (Avaluate)
- Discord: avaluate
- Telegram: t.me/avaluate
+    Discord: https://maindab.org/discord
+    Telegram: https://t.me/maindabnow
+    GitHub: https://github.com/Avaluate/MainDab
 
- WeAreDevs API obtained from https://wearedevs.net/d/Exploit%20API
+    WeAreDevs API obtained from https://wearedevs.net/d/Exploit%20API
 */
 
-// References
 using DiscordRPC;
 using DiscordRPC.Logging;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.AvalonEdit.Highlighting.Xshd;
 using MainDabRedo.Execution;
+using MainDabRedo.Execution.WRD;
 using Microsoft.Win32;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
@@ -52,13 +47,9 @@ namespace MainDabRedo
     public partial class MainWindow : Window
     {
         // VARIABLES //
-        string CurrentVersion = "MainDab 15.2 SP2"; // The version of MainDab for this specific build
-
-        // The default text editor text
+        string CurrentVersion = "MainDab 15.3 REL";
         string DefaultTextEditorText = "--[[\r\nWelcome to MainDab!\r\nMake sure to join MainDab's Discord at maindab.org/discord\r\nIf you need help, join our Discord!\r\n--]]\r\n-- Paste in your text below this comment.\r\n\r\nprint(\"MainDab Moment\")";
-
-        // Variables relating to injection
-        bool InjectionInProgress = false; // When injection is in progress, self explanatory
+        bool InjectionInProgress = false;
 
         // Animation variables
         private bool CloseCompleted = false; // Window fade-in
@@ -68,35 +59,29 @@ namespace MainDabRedo
         bool IsGameHubOpened = false;
 
         // Theme
-        bool IsDefaultTheme = true; // So it won't apply on startup smh
-        bool IsAvalonLoaded = false; // Prevent more errors from occuring
-
-        // Variables for the theming, you'll see it later on
-        string CurrentLuaXSHDLocation = ""; // The path for the AvalonEdit syntax highlighting. Will be needed for future theming
+        bool IsDefaultTheme = true;
+        bool IsAvalonLoaded = false;
+        string CurrentLuaXSHDLocation = "";
 
         string LeftRGB = ""; // Top left gradient
         string RightRGB = ""; // Bottom right gradient
         string BGImageURL = ""; // Background image URL
         string BGTransparency = ""; // Background image transparency, on a 0 to 1 scale
 
-        // Variables for the AvalonEdit background colours, there's probably a much better way
+
+        // Editor colour
         static int AvalonEditBGA = 6; // A (Transparency)
         static int AvalonEditBGR = 47; // R
         static int AvalonEditBGG = 47; // G
         static int AvalonEditBGB = 49; // B
-
-        string AvalonEditFont = "Consolas"; // Font to be used for editor, this is for future customisation options
+        string AvalonEditFont = "Consolas";
 
         bool IsInjected = false;
-
-        // Variables for custom icons (to be implemented in the future)
         Array scripts = null;
         Array gamescripts = null;
+        WebClient WebStuff = new WebClient();
 
-        // WebClient Creation
-        WebClient WebStuff = new WebClient(); // Create a new generally used WebClient
 
-        // Console handle - https://stackoverflow.com/questions/3571627/show-hide-the-console-window-of-a-c-sharp-console-application
         [DllImport("kernel32.dll")]
         static extern IntPtr GetConsoleWindow();
 
@@ -115,163 +100,66 @@ namespace MainDabRedo
             // First, we want to check and see if the updater is still there
 
 
-            if (File.Exists("MainDabDownloader.exe"))
+            if (File.Exists(Paths.Resolve("MainDabDownloader.exe")))
             {
                 Console.WriteLine("MainDab Downloader found, deleting");
-                File.Delete("MainDabDownloader.exe"); // If it is, we should delete it
+                File.Delete(Paths.Resolve("MainDabDownloader.exe")); // If it is, we should delete it
             }
 
             Console.WriteLine("Checking to see if MainDab is up to date");
             string Version = WebStuff.DownloadString("https://raw.githubusercontent.com/Avaluate/MainDabWeb/master/UpdateStuff/Version");
-            WebStuff.Dispose(); // Remember to dispose the WebClient! Or someone will scold me for it
-
-            // .FirstOrDefault() is nessesary since GitHub always adds an extra line for some reason
-            // If I don't do this, then the string that would return is "MainDab 14.3/n" rather than "MainDab 14.3", so basically an additional unwanted line!
+            WebStuff.Dispose();
             string OnlineVersion = Version.Split(new[] { '\r', '\n' }).FirstOrDefault();
 
-            if (CurrentVersion != OnlineVersion) // If the current version is not equal to the value online
+            if (CurrentVersion != OnlineVersion)
             {
-                // Downloading MainDab's Updater
                 Console.WriteLine("MainDab not up to date, downloading new version");
 
-                WebStuff.DownloadFile("https://github.com/Avaluate/MainDabWeb/raw/main/MainDabDownloader.exe", "MainDabDownloader.exe");
+                WebStuff.DownloadFile("https://github.com/Avaluate/MainDabWeb/raw/main/MainDabDownloader.exe", Paths.Resolve("MainDabDownloader.exe"));
                 WebStuff.Dispose();
 
-                // Downloading MainDab's Updater
-
-                // We have to set it like this since the updater needs the right startup path to run correctly
-                Directory.SetCurrentDirectory(Directory.GetCurrentDirectory());
-                Process.Start("MainDabDownloader.exe"); // Run the updater
+                Process.Start(new ProcessStartInfo(Paths.Resolve("MainDabDownloader.exe")) { WorkingDirectory = Paths.Base });
                 Environment.Exit(0);
-                // Note : The updater automatically deletes MainDab.exe
             }
 
             // SETUP //
 
-
-            // All these folders are needed for MainDab to run
-            // This can be written in a shorter way, but I'll just leave it like this
-
             Console.WriteLine("Checking to see if directories exist");
 
-            if (!Directory.Exists("Applications")) // Tools
+            if (!Directory.Exists(Paths.Resolve("Applications"))) // Tools
             {
                 Console.WriteLine("Created new directory: Applications");
-                Directory.CreateDirectory("Applications");
+                Directory.CreateDirectory(Paths.Resolve("Applications"));
             }
-            if (!Directory.Exists("EditorThemes"))
+            if (!Directory.Exists(Paths.Resolve("EditorThemes")))
             {
                 Console.WriteLine("Created new directory: EditorThemes");
-                Directory.CreateDirectory("EditorThemes");
+                Directory.CreateDirectory(Paths.Resolve("EditorThemes"));
             }
-            if (!Directory.Exists("Scripts"))
+            if (!Directory.Exists(Paths.Resolve("Scripts")))
             {
                 Console.WriteLine("Created new directory: Scripts");
-                Directory.CreateDirectory("Scripts");
+                Directory.CreateDirectory(Paths.Resolve("Scripts"));
             }
-            if (!Directory.Exists("Themes"))
+            if (!Directory.Exists(Paths.Resolve("Themes")))
             {
                 Console.WriteLine("Created new directory: Themes");
-                Directory.CreateDirectory("Themes");
+                Directory.CreateDirectory(Paths.Resolve("Themes"));
             }
-            if (!Directory.Exists("Workspace"))
-            {
-                Console.WriteLine("Created new directory: Workspace");
-                Directory.CreateDirectory("Workspace");
-            }
-
-            // check the WRD wrapper version first & update if req
-            Console.WriteLine("Checking to see if WeAreDevs API wrapper is up to date");
-
-            try
-            {
-                RegistryKey SettingReg = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\MainDabWRDWrapper");
-                string WRDVer = SettingReg.GetValue("WrapperVersion").ToString();
-
-                if (WRDVer != null)
-                {
-                    string VersionWRDWrapper = WebStuff.DownloadString("https://raw.githubusercontent.com/Avaluate/MainDabWeb/master/UpdateStuff/VersionWRDWrapper");
-                    if (WRDVer != VersionWRDWrapper.Split(new[] { '\r', '\n' }).FirstOrDefault())
-                    {
-                        Console.WriteLine("Wrapper not up to date, downloading new version");
-
-                        if (File.Exists("MainDabWRDWrapper.deps.json"))
-                        {
-                            File.Delete("MainDabWRDWrapper.deps.json");
-                        }
-                        if (File.Exists("MainDabWRDWrapper.dll"))
-                        {
-                            File.Delete("MainDabWRDWrapper.dll");
-                        }
-                        if (File.Exists("MainDabWRDWrapper.exe"))
-                        {
-                            File.Delete("MainDabWRDWrapper.exe");
-                        }
-                        if (File.Exists("MainDabWRDWrapper.pdb"))
-                        {
-                            File.Delete("MainDabWRDWrapper.pdb");
-                        }
-                        if (File.Exists("MainDabWRDWrapper.runtimeconfig.json"))
-                        {
-                            File.Delete("MainDabWRDWrapper.runtimeconfig.json");
-                        }
-                        if (File.Exists("WRDFakeServer.exe"))
-                        {
-                            File.Delete("WRDFakeServer.exe");
-                        }
-                        Console.WriteLine("Deleted old files");
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Attempt to check WRD wrapper version result in error: {ex}");
-            }
-
-
-            if (!File.Exists("MainDabWRDWrapper.deps.json"))
-            {
-                Console.WriteLine("Downloading MainDabWRDWrapper.deps.json, please wait...");
-                WebStuff.DownloadFile("https://github.com/Avaluate/MainDabWeb/raw/main/MainDabWRDWrapper/MainDabWRDWrapper.deps.json", "MainDabWRDWrapper.deps.json");
-            }
-            if (!File.Exists("MainDabWRDWrapper.dll"))
-            {
-                Console.WriteLine("Downloading MainDabWRDWrapper.dll, please wait...");
-                WebStuff.DownloadFile("https://github.com/Avaluate/MainDabWeb/raw/main/MainDabWRDWrapper/MainDabWRDWrapper.dll", "MainDabWRDWrapper.dll");
-            }
-            if (!File.Exists("MainDabWRDWrapper.exe"))
-            {
-                Console.WriteLine("Downloading MainDabWRDWrapper.exe, please wait...");
-                WebStuff.DownloadFile("https://github.com/Avaluate/MainDabWeb/raw/main/MainDabWRDWrapper/MainDabWRDWrapper.exe", "MainDabWRDWrapper.exe");
-            }
-            if (!File.Exists("MainDabWRDWrapper.pdb"))
-            {
-                Console.WriteLine("Downloading MainDabWRDWrapper.pdb, please wait...");
-                WebStuff.DownloadFile("https://github.com/Avaluate/MainDabWeb/raw/main/MainDabWRDWrapper/MainDabWRDWrapper.pdb", "MainDabWRDWrapper.pdb");
-            }
-            if (!File.Exists("MainDabWRDWrapper.runtimeconfig.json"))
-            {
-                Console.WriteLine("Downloading MainDabWRDWrapper.runtimeconfig.json, please wait...");
-                WebStuff.DownloadFile("https://github.com/Avaluate/MainDabWeb/raw/main/MainDabWRDWrapper/MainDabWRDWrapper.runtimeconfig.json", "MainDabWRDWrapper.runtimeconfig.json");
-            }
-            if (!File.Exists("WRDFakeServer.exe"))
-            {
-                Console.WriteLine("Downloading WRDFakeServer.exe, please wait (this will take some time)...");
-                WebStuff.DownloadFile("https://github.com/Avaluate/MainDabWeb/raw/main/MainDabWRDWrapper/WRDFakeServer.exe", "WRDFakeServer.exe");
-            }
-            if (!File.Exists("wearedevs_exploit_api.dll"))
+           
+            if (!File.Exists(Paths.Resolve("wearedevs_exploit_api.dll")))
             {
                 try
                 {
                     Console.WriteLine("Downloading wearedevs_exploit_api.dll, please wait...");
-                    WebStuff.DownloadFile("https://wrdcdn.net/r/2/exploit%20api/wearedevs_exploit_api.dll", "wearedevs_exploit_api.dll");
+                    WebStuff.DownloadFile("https://wrdcdn.net/r/2/exploit%20api/wearedevs_exploit_api.dll", Paths.Resolve("wearedevs_exploit_api.dll"));
                 }
                 catch (Exception ex)
                 {
                     Console.WriteLine("Failed to download original wearedevs_exploit_api.dll: " + ex + ", so now will try GitHub mirror");
                     try
                     {
-                        WebStuff.DownloadFile("https://github.com/wcrddn/wcrddn.github.io/raw/main/wearedevs_exploit_api.dll", "wearedevs_exploit_api.dll");
+                        WebStuff.DownloadFile("https://github.com/wcrddn/wcrddn.github.io/raw/main/wearedevs_exploit_api.dll", Paths.Resolve("wearedevs_exploit_api.dll"));
                     }
                     catch (Exception ex1)
                     {
@@ -280,55 +168,24 @@ namespace MainDabRedo
                 }
             }
 
-            // OpenSSL req for cert signing
-            Console.WriteLine("Checking to see if OpenSSL is downloaded...");
-
-            if (!Directory.Exists("OpenSSL"))
-            {
-                Console.WriteLine("Created new directory: OpenSSL");
-                Directory.CreateDirectory("OpenSSL");
-            }
-            if (!File.Exists("OpenSSL\\msys-2.0.dll"))
-            {
-                Console.WriteLine("Downloading msys-2.0.dll...");
-                WebStuff.DownloadFile("https://github.com/Avaluate/MainDabWeb/raw/main/OpenSSL/msys-2.0.dll", "OpenSSL\\msys-2.0.dll");
-            }
-            if (!File.Exists("OpenSSL\\msys-crypto-3.dll"))
-            {
-                Console.WriteLine("Downloading msys-crypto-3.dll...");
-                WebStuff.DownloadFile("https://github.com/Avaluate/MainDabWeb/raw/main/OpenSSL/msys-crypto-3.dll", "OpenSSL\\msys-crypto-3.dll");
-            }
-            if (!File.Exists("OpenSSL\\msys-ssl-3.dll"))
-            {
-                Console.WriteLine("Downloading msys-ssl-3.dll...");
-                WebStuff.DownloadFile("https://github.com/Avaluate/MainDabWeb/raw/main/OpenSSL/msys-ssl-3.dll", "OpenSSL\\msys-ssl-3.dll");
-            }
-            if (!File.Exists("OpenSSL\\openssl.exe"))
-            {
-                Console.WriteLine("Downloading openssl.exe...");
-                WebStuff.DownloadFile("https://github.com/Avaluate/MainDabWeb/raw/main/OpenSSL/openssl.exe", "OpenSSL\\openssl.exe");
-            }
-
             // Theme checking for Avalon stuff, etc
             Console.WriteLine("Updating Avalon theme definitions (text editor syntax highlighting)");
-            if (File.Exists("EditorThemes\\lua_md_default.xshd"))
+            if (File.Exists(Paths.Resolve("EditorThemes\\lua_md_default.xshd")))
             {
-                File.Delete("EditorThemes\\lua_md_default.xshd"); // We want to update default theme regardless lol
+                File.Delete(Paths.Resolve("EditorThemes\\lua_md_default.xshd"));
             }
             string penis = WebStuff.DownloadString("https://raw.githubusercontent.com/Avaluate/MainDabWeb/master/Themes/lua_md_default.xshd");
-            File.WriteAllText("EditorThemes\\lua_md_default.xshd", penis);
+            File.WriteAllText(Paths.Resolve("EditorThemes\\lua_md_default.xshd"), penis);
 
-            CurrentLuaXSHDLocation = "EditorThemes\\lua_md_default.xshd";
+            CurrentLuaXSHDLocation = Paths.Resolve("EditorThemes\\lua_md_default.xshd");
             IsAvalonLoaded = true;
 
-            // Finally, load scripthub data
-            this.Dispatcher.Invoke(async () => // Prevent error from this being done on "another thread"
+            this.Dispatcher.Invoke(async () =>
             {
                 Console.WriteLine("Loading script hub data...");
-                scripts = await ScriptHub.MainDabSC.GetSCData(); // Extract data from json file
-                gamescripts = await ScriptHub.MainDabGSC.GetGSCData(); // Extract data from json file
+                scripts = await ScriptHub.MainDabSC.GetSCData();
+                gamescripts = await ScriptHub.MainDabGSC.GetGSCData();
             });
-
 
             Console.Title = "MainDab";
             Console.WriteLine("All done!\n");
@@ -337,50 +194,42 @@ namespace MainDabRedo
         // Make MainDab actually draggable
         private void Rectangle_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            // Draggable top window
             DragMove();
         }
-
-
 
         // Theme settings
         private void ThemeLoading(object sender, RoutedEventArgs e)
         {
             try
             {
-                RegistryKey SettingReg = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\MainDabTheme");
-                if (SettingReg != null)
+                Config config = Config.Current;
+                if (!config.IsDefaultTheme)
                 {
-                    string Thingy = SettingReg.GetValue("ISDEFAULT").ToString();
-                    if (Thingy == "No")
-                    {
-                        string LeftRGBVal = SettingReg.GetValue("LEFTRGB").ToString();
-                        string RightRGBVal = SettingReg.GetValue("RIGHTRGB").ToString();
-                        string BGImageURLVal = SettingReg.GetValue("BGIMAGEURL").ToString();
-                        string BGImageTransparencyVal = SettingReg.GetValue("BGTRANSPARENCY").ToString();
-                        float transparencyval = float.Parse(BGImageTransparencyVal);
-                        transparencyval = transparencyval / 100;
+                    string LeftRGBVal = config.Theme.TopLeftBorderColour;
+                    string RightRGBVal = config.Theme.BottomRightBorderColour;
+                    string BGImageURLVal = config.Theme.BackgroundImageURL;
+                    float transparencyval = float.Parse(config.Theme.BackgroundImageTransparency);
+                    transparencyval = transparencyval / 100;
 
-                        // Border
-                        var conv = new ColorConverter();
-                        LinearGradientBrush brushy = new LinearGradientBrush();
-                        brushy.StartPoint = new Point(0, 0);
-                        brushy.EndPoint = new Point(1, 1);
-                        brushy.GradientStops.Add(new GradientStop((Color)conv.ConvertFrom(LeftRGBVal), 0.0));
-                        brushy.GradientStops.Add(new GradientStop((Color)conv.ConvertFrom(RightRGBVal), 0.0));
-                        WindowBorder.BorderBrush = brushy;
+                    // Border
+                    var conv = new ColorConverter();
+                    LinearGradientBrush brushy = new LinearGradientBrush();
+                    brushy.StartPoint = new Point(0, 0);
+                    brushy.EndPoint = new Point(1, 1);
+                    brushy.GradientStops.Add(new GradientStop((Color)conv.ConvertFrom(LeftRGBVal), 0.0));
+                    brushy.GradientStops.Add(new GradientStop((Color)conv.ConvertFrom(RightRGBVal), 0.0));
+                    WindowBorder.BorderBrush = brushy;
 
-                        ImageBrush bb = new ImageBrush();
-                        Image image = new Image();
-                        image.Source = new BitmapImage(new Uri(BGImageURLVal));
-                        image.Opacity = transparencyval;
-                        bb.ImageSource = image.Source;
-                        bb.Opacity = transparencyval;
-                        MainGrid.Background = bb;
-                        MainGrid.Background.Opacity = transparencyval;
+                    ImageBrush bb = new ImageBrush();
+                    Image image = new Image();
+                    image.Source = new BitmapImage(new Uri(BGImageURLVal));
+                    image.Opacity = transparencyval;
+                    bb.ImageSource = image.Source;
+                    bb.Opacity = transparencyval;
+                    MainGrid.Background = bb;
+                    MainGrid.Background.Opacity = transparencyval;
 
-                        IsDefaultTheme = false;
-                    }
+                    IsDefaultTheme = false;
                 }
             }
             catch
@@ -398,7 +247,7 @@ namespace MainDabRedo
 
         public TextEditor CreateNewTab()
         {
-            TextEditor textEditor = new TextEditor // Here, we make a new Avalon editor
+            TextEditor textEditor = new TextEditor
             {
                 // Setup some settings
                 LineNumbersForeground = new SolidColorBrush(Color.FromRgb(199, 197, 197)),
@@ -411,18 +260,15 @@ namespace MainDabRedo
                 WordWrap = true
             };
 
-            // Set some settings regarding the editor
             textEditor.Options.EnableEmailHyperlinks = false;
-            textEditor.Options.EnableHyperlinks = false; // The URL looks ugly
+            textEditor.Options.EnableHyperlinks = false;
             textEditor.Options.AllowScrollBelowDocument = false;
 
-            // Loop until Avalon has loaded
-            while (IsAvalonLoaded == false)
+            while (IsAvalonLoaded == false) // oh dear
             {
                 Thread.Sleep(100);
             }
 
-            // This one is for the theming for Avalon
             Stream xshd_stream = File.OpenRead(CurrentLuaXSHDLocation);
             XmlTextReader xshd_reader = new XmlTextReader(xshd_stream);
             textEditor.SyntaxHighlighting = HighlightingLoader.Load(xshd_reader, HighlightingManager.Instance); // Now finally set it
@@ -432,56 +278,49 @@ namespace MainDabRedo
             return textEditor;
         }
 
-        // Get the text from the current texteditor
-        // You can call this using CurrentTabWithStuff()
-        // For example, to set the texteditor text, CurrentTabWithStuff().Text = "Text here";
         public TextEditor CurrentTabWithStuff()
         {
             return this.TabControl.SelectedContent as TextEditor;
         }
 
-        // Create a new tab
         public TabItem CreateTab(string text = "", string title = "Tab")
         {
-            title = title + " " + TabControl.Items.Count.ToString(); // Counts the amount of tabs
-            bool loaded = false; // Some weird bugs have been occuring without this here
+            title = title + " " + TabControl.Items.Count.ToString();
+            bool loaded = false;
 
-            // Calls the function CreateNewTab, which is found above
             TextEditor textEditor = CreateNewTab();
             textEditor.Text = text;
             TabItem tab = new TabItem
             {
                 Content = textEditor,
-                Style = TryFindResource("Tab2") as Style, // Declared in the XAML stuff, https://docs.microsoft.com/en-us/dotnet/api/system.windows.frameworkelement.tryfindresource?view=net-5.0
+                Style = TryFindResource("Tab2") as Style,
                 AllowDrop = true,
-                Header = title // From the function
+                Header = title
 
             };
 
-            tab.Loaded += delegate (object source, RoutedEventArgs e) // Function for when the tab is loaded
+            tab.Loaded += delegate (object source, RoutedEventArgs e)
             {
                 if (loaded)
                 {
                     return;
                 }
-
-                loaded = true; // Prevents some weird bug from occuring, though I doubt this is needed
+                loaded = true;
             };
 
-            // This is the function for the "X" icon, basically close tab button
+            // for "X" button
             tab.MouseDown += delegate (object sender, MouseButtonEventArgs farded)
             {
-                if (farded.OriginalSource is Border) // First of all actually check it
+                if (farded.OriginalSource is Border)
                 {
-                    if (farded.MiddleButton == MouseButtonState.Pressed) // MiddleButton = Left click here
+                    if (farded.MiddleButton == MouseButtonState.Pressed)
                     {
-                        this.TabControl.Items.Remove(tab); // Remove the tab
+                        this.TabControl.Items.Remove(tab);
                         return;
                     }
                 }
             };
 
-            // A second loaded function, in order to actually make the magic work
             tab.Loaded += delegate (object seggs, RoutedEventArgs daddy)
             {
                 tab.GetTemplateItem<System.Windows.Controls.Button>("CloseButton").Click += delegate (object sjdfaskdfasklf, RoutedEventArgs efdsn)
@@ -492,44 +331,35 @@ namespace MainDabRedo
                 loaded = true;
             };
 
-            // Now finally set the title
             string oldHeader = title;
             this.TabControl.SelectedIndex = this.TabControl.Items.Add(tab);
 
-            // This is the text that we start off with
             CurrentTabWithStuff().Text = DefaultTextEditorText;
             return tab;
-
         }
 
-        // Now when the TabControl is loaded
         private void TextEditorLoad(object sender, RoutedEventArgs e)
         {
-            // Loop until Avalon has loaded
             while (IsAvalonLoaded == false)
             {
                 Thread.Sleep(100);
             }
 
-            // Now, let's load up the theme
             Stream input = File.OpenRead(CurrentLuaXSHDLocation);
             XmlTextReader xmlTextReader = new XmlTextReader(input);
             TextEditor.SyntaxHighlighting = HighlightingLoader.Load(xmlTextReader, HighlightingManager.Instance);
 
-            // Now actually set it
             Stream nya = File.OpenRead(CurrentLuaXSHDLocation);
             XmlTextReader xml = new XmlTextReader(nya);
             TextEditor.SyntaxHighlighting = HighlightingLoader.Load(xml, HighlightingManager.Instance);
 
-            CurrentTabWithStuff().Text = DefaultTextEditorText; // Scroll all the way up to the top of this source code to set it
+            CurrentTabWithStuff().Text = DefaultTextEditorText;
 
-            // The template is defined in the xaml code
             this.TabControl.GetTemplateItem<System.Windows.Controls.Button>("AddTabButton").Click += delegate (object s, RoutedEventArgs f)
             {
                 this.CreateTab("", "Tab");
             };
 
-            // More theming
             foreach (TabItem tab in TabControl.Items)
             {
                 tab.GetTemplateItem<System.Windows.Controls.Button>("CloseButton").Width = 0;
@@ -539,36 +369,27 @@ namespace MainDabRedo
         // This is similar to the function above, but it's actually for the texteditor that first spawns in
         private void TextEditor_Loaded(object sender, RoutedEventArgs e)
         {
-            // Set some settings regarding the editor
             TextEditor.Options.EnableEmailHyperlinks = false;
-            TextEditor.Options.EnableHyperlinks = false; // The URL looks ugly
+            TextEditor.Options.EnableHyperlinks = false;
             TextEditor.Options.AllowScrollBelowDocument = false;
 
-            // Set some stuff first
             MainWin.Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
 
-            // Loop until Avalon has loaded
             while (IsAvalonLoaded == false)
             {
                 Thread.Sleep(100);
             }
 
-            // Load file
             Stream input = File.OpenRead(CurrentLuaXSHDLocation);
             XmlTextReader xmlTextReader = new XmlTextReader(input);
             CurrentTabWithStuff().SyntaxHighlighting = HighlightingLoader.Load(xmlTextReader, HighlightingManager.Instance);
         }
 
         // ADDITIONAL FUNCTIONS //
-        // These are where additional functions go
-
-        // Run Discord's RPC, this will reflect in setting options later
         public void DiscordRPC()
         {
-            // For usage examples, look at https://github.com/Lachee/discord-rpc-csharp/blob/master/DiscordRPC.Example/Program.cs
-
             DiscordRpcClient client;
-            client = new DiscordRpcClient("1385682532326183085") // The ID of the client
+            client = new DiscordRpcClient("1385682532326183085")
             {
                 Logger = new ConsoleLogger
                 {
@@ -582,7 +403,7 @@ namespace MainDabRedo
             client.SetPresence(new RichPresence()
             {
                 Details = "Using " + CurrentVersion, // Status
-                State = "Keyless Roblox Exploit (as in we bypass key systems)",
+                State = "Keyless Roblox Exploit (as in key system bypassed)",
 
                 Timestamps = new Timestamps
                 {
@@ -596,10 +417,6 @@ namespace MainDabRedo
                     SmallImageKey = "icon_maindab_v3_side"
                 },
 
-
-                // These show the buttons in the Discord RPC status
-
-
                 Buttons = new DiscordRPC.Button[]
                 {
                     new DiscordRPC.Button() { Label = "Join MainDab's Discord", Url = "https://maindab.org/discord" },
@@ -610,11 +427,6 @@ namespace MainDabRedo
         }
 
         // ANIMATIONS //
-        // All of these animations are just basic fade in/out anims
-        // Oh and these are found in the XAML code
-
-        // Sidebar animations
-        // Home icon animation
         private void HomePage_MouseDown(object sender, MouseButtonEventArgs e)
         {
             Storyboard sb = TryFindResource("HomeOpen") as Storyboard;
@@ -627,11 +439,8 @@ namespace MainDabRedo
             GameHubGrid.Visibility = Visibility.Hidden;
             ToolsGrid.Visibility = Visibility.Hidden;
             SettingsGrid.Visibility = Visibility.Hidden;
-
-
         }
 
-        // Execution icon animation
         private void ExecutorPage_MouseDown(object sender, MouseButtonEventArgs e)
         {
             Storyboard sb = TryFindResource("ExecutionOpen") as Storyboard;
@@ -643,10 +452,7 @@ namespace MainDabRedo
             GameHubGrid.Visibility = Visibility.Hidden;
             ToolsGrid.Visibility = Visibility.Hidden;
             SettingsGrid.Visibility = Visibility.Hidden;
-
         }
-
-        // Scripthub page icon
         private void ScriptHubPage_MouseDown(object sender, MouseButtonEventArgs e)
         {
             Storyboard sb = TryFindResource("ScriptHubOpen") as Storyboard;
@@ -660,8 +466,6 @@ namespace MainDabRedo
             SettingsGrid.Visibility = Visibility.Hidden;
 
         }
-
-        // Utilities page icon
         private void UtilitiesPage_MouseDown(object sender, MouseButtonEventArgs e)
         {
             Storyboard sb = TryFindResource("ToolsOpen") as Storyboard;
@@ -673,10 +477,7 @@ namespace MainDabRedo
             GameHubGrid.Visibility = Visibility.Hidden;
             ToolsGrid.Visibility = Visibility.Visible;
             SettingsGrid.Visibility = Visibility.Hidden;
-
         }
-
-        // Settings page icon
         private void SettingsPage_MouseDown(object sender, MouseButtonEventArgs e)
         {
             Storyboard sb = TryFindResource("SettingsOpen") as Storyboard;
@@ -703,8 +504,6 @@ namespace MainDabRedo
             GeneralOptions.Visibility = Visibility.Hidden;
             ThemeSelection.Visibility = Visibility.Hidden;
         }
-
-        // General options button
         private void Border_MouseDown_2(object sender, MouseButtonEventArgs e)
         {
             Storyboard sb = TryFindResource("GeneralOptions1") as Storyboard;
@@ -713,8 +512,6 @@ namespace MainDabRedo
             GeneralOptions.Visibility = Visibility.Visible;
             ThemeSelection.Visibility = Visibility.Hidden;
         }
-
-        // Theme selection button
         private void Border_MouseDown_3(object sender, MouseButtonEventArgs e)
         {
             Storyboard sb = TryFindResource("ThemeSelection1") as Storyboard;
@@ -725,48 +522,39 @@ namespace MainDabRedo
         }
 
         // TOP BAR FUNCTIONS //
-
-        // Minimise MainDab
         private void Mini(object sender, MouseButtonEventArgs e)
         {
             WindowState = WindowState.Minimized;
         }
 
-        // Exit functions
-        // Now, since we want to play a fade out animation, we will need something extra
         private void ExitMD(object sender, MouseButtonEventArgs e)
         {
             this.Close(); // There will be a function that will run when the window closes, MainWin_Closing
         }
-        // Closing function
+
         private void MainWin_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
             if (!CloseCompleted)
             {
-                FormFadeOut.Begin(); // Start the animation storyboard FormFadeOut
+                FormFadeOut.Begin();
                 e.Cancel = true;
             }
         }
-        // Now when it's actually done, kill off MainDab process
+
         private void CloseWindow(object sender, EventArgs e)
         {
             CloseCompleted = true;
             // just in case
-            try { foreach (Process proc in Process.GetProcessesByName("MainDabWRDWrapper")) { proc.Kill(); } } catch { }
-            try { foreach (Process proc in Process.GetProcessesByName("WRDFakeServer")) { proc.Kill(); } } catch { }
+            WRDWrapper.Stop();
             Environment.Exit(0);
         }
 
-        // Draggable top window
         private void TextBlock_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            // Draggable top window
             DragMove();
         }
 
         // HOME GRID FUNCTIONS //
-
-        // Join Discord button
         private void Border_MouseDown(object sender, MouseButtonEventArgs e)
         {
             byte[] succ = WebStuff.DownloadData("https://raw.githubusercontent.com/Avaluate/MainDabWeb/master/UpdateStuff/DiscordLink.txt");
@@ -775,20 +563,17 @@ namespace MainDabRedo
             Process.Start(discord);
         }
 
-        // Get help button
         private void Help(object sender, MouseButtonEventArgs e)
         {
-            Process.Start("https://maindab.gitbook.io/maindabdocs/"); // MainDab help website
+            Process.Start("https://maindab.gitbook.io/maindabdocs/");
         }
 
-        // Set notice board text
         private void Notice(object sender, RoutedEventArgs e)
         {
             string penis = WebStuff.DownloadString("https://raw.githubusercontent.com/Avaluate/MainDabWeb/master/UpdateStuff/Notice");
             NoticeBoard.Text = penis;
         }
 
-        // Set changelog board text
         private void ChangelogBoard(object sender, RoutedEventArgs e)
         {
             string penis = WebStuff.DownloadString("https://raw.githubusercontent.com/Avaluate/MainDabWeb/master/UpdateStuff/Changelog");
@@ -796,15 +581,11 @@ namespace MainDabRedo
         }
 
         // EXECUTION GRID FUNCTIONS //
-
-        // Execute script icon
         private void Execute(object sender, MouseButtonEventArgs e)
         {
-            Execution.ExecutionHandler.Execute(this.CurrentTabWithStuff().Text); // We have our own execution handler class
-            // You can find this in the Execution folder
+            Execution.ExecutionHandler.Execute(this.CurrentTabWithStuff().Text);
         }
 
-        // Injection icon
         private void Inject(object sender, MouseButtonEventArgs e)
         {
             Process[] pname = Process.GetProcessesByName("RobloxPlayerBeta");
@@ -816,15 +597,13 @@ namespace MainDabRedo
             {
                 MessageBox.Show("Injection is already in process");
             }
-            else if (pname.Length > 0) // If Roblox is running
+            else if (pname.Length > 0)
             {
                 InjectionInProgress = true;
 
-                // wrd
                 if (Execution.SelectedAPI.API == "Selected API: WeAreDevs API")
                 {
                     ShowWindow(GetConsoleWindow(), 5);
-                    // wrd
                     if (Execution.SelectedAPI.API == "Selected API: WeAreDevs API")
                     {
                         ShowWindow(GetConsoleWindow(), 5);
@@ -838,55 +617,45 @@ namespace MainDabRedo
             }
         }
 
-        // Clear icon
         private void Clear(object sender, MouseButtonEventArgs e)
         {
-            CurrentTabWithStuff().Text = ""; // Clear the currently selected textbox
+            CurrentTabWithStuff().Text = "";
         }
 
-        // Kill Roblox icon (so end process)
         private void KillRoblox(object sender, MouseButtonEventArgs e)
         {
-            if (MessageBox.Show("Are you sure you want to kill Roblox?", "MainDab", MessageBoxButton.YesNo) == MessageBoxResult.No)
-            {
-                // Just a basic YesNo thing
-            }
+            if (MessageBox.Show("Are you sure you want to kill Roblox?", "MainDab", MessageBoxButton.YesNo) == MessageBoxResult.No) {}
             else
             {
                 try
                 {
-                    foreach (Process proc in Process.GetProcessesByName("RobloxPlayerBeta")) // We will loop though each process just to find it
-                    // Not sure if there's a more efficient way but this does the job quickly
+                    foreach (Process proc in Process.GetProcessesByName("RobloxPlayerBeta"))
                     {
                         proc.Kill();
                         MessageBox.Show("Roblox process killed", "MainDab");
                     }
-
                 }
                 catch
                 {
-                    // Just in case the user is stupid or something
                     MessageBox.Show("Roblox process has already been killed, or Roblox isn't running.", "MainDab");
                 }
             }
         }
 
-        // Open file function itself
-        public static OpenFileDialog openfiledialog = new OpenFileDialog // New OpenFileDialog thing
+        public static OpenFileDialog openfiledialog = new OpenFileDialog
         {
-            Filter = "Text Files and Lua Files (*.txt *.lua)|*.txt;*.lua|All files (*.*)|*.*", // Either any of those will work
+            Filter = "Text/Lua files (*.txt *.lua)|*.txt;*.lua|All files (*.*)|*.*",
             FilterIndex = 1,
             RestoreDirectory = true,
-            Title = "Open File"
+            Title = "Open file"
         };
 
-        // Open file icon
         private void OpenFile(object sender, MouseButtonEventArgs e)
         {
             OpenFileDialog FL = new OpenFileDialog()
             {
                 CheckFileExists = true,
-                Filter = "Text Files and Lua Files (*.txt *.lua)|*.txt;*.lua|All files (*.*)|*.*" // Same filter
+                Filter = "Text/Lua files (*.txt *.lua)|*.txt;*.lua|All files (*.*)|*.*"
             };
 
             if (FL.ShowDialog() == true)
@@ -895,13 +664,12 @@ namespace MainDabRedo
             }
         }
 
-        // Save file icon
         private void SaveFile(object sender, MouseButtonEventArgs e)
         {
             var saveDialog = new SaveFileDialog
             {
                 Title = "Save File",
-                InitialDirectory = AppDomain.CurrentDomain.BaseDirectory,
+                InitialDirectory = Paths.Base,
                 Filter = "Text Files and Lua Files(*.txt *.lua) | *.txt; *.lua | All files(*.*) | *.*",
                 FilterIndex = 1,
                 RestoreDirectory = true
@@ -909,14 +677,12 @@ namespace MainDabRedo
 
             if (saveDialog.ShowDialog() == true) File.WriteAllText(saveDialog.FileName, CurrentTabWithStuff().Text);
         }
-
-        // Sets the selected API
         private void SetAPI(object sender, RoutedEventArgs e)
         {
-            RegistryKey key = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\MainDabData");
-            if (key != null)
+            string apishouldbe = Config.Current.DLL;
+
+            if (!string.IsNullOrEmpty(apishouldbe))
             {
-                string apishouldbe = (key.GetValue("DLL").ToString());
                 CurrentAPILabel.Content = apishouldbe;
                 Execution.SelectedAPI.API = apishouldbe;
             }
@@ -930,12 +696,11 @@ namespace MainDabRedo
         private void StatusCheck(Object o)
         {
             Process[] pname = Process.GetProcessesByName("RobloxPlayerBeta");
-            if (pname.Length > 0) // If Roblox is running
+            if (pname.Length > 0)
             {
                 if (Execution.SelectedAPI.API == "Selected API: WeAreDevs API")
                 {
-                    Process[] pname1 = Process.GetProcessesByName("MainDabWRDWrapper");
-                    if (pname1.Length > 0) // so injection at this point has started
+                    if (WRDWrapper.IsStarted)
                     {
                         IsInjected = Execution.ExecutionHandler.IsInjected();
                         if (IsInjected)
@@ -970,8 +735,7 @@ namespace MainDabRedo
             else
             {
                 // for WRD
-                try { foreach (Process proc in Process.GetProcessesByName("MainDabWRDWrapper")) { proc.Kill(); } } catch { }
-                try { foreach (Process proc in Process.GetProcessesByName("WRDFakeServer")) { proc.Kill(); } } catch { }
+                WRDWrapper.Stop();
 
                 this.Dispatcher.Invoke(() =>
                 {
@@ -982,17 +746,14 @@ namespace MainDabRedo
             }
         }
 
-        private System.Threading.Timer StatusCheckTimer; // Create timer
-
-        private void StartStatusCheck(object sender, RoutedEventArgs e) // Actual function
+        private System.Threading.Timer StatusCheckTimer;
+        private void StartStatusCheck(object sender, RoutedEventArgs e)
         {
-            StatusCheckTimer = new System.Threading.Timer(StatusCheck, null, 1000, 1000); // Run the check every 10 seconds or so
+            StatusCheckTimer = new System.Threading.Timer(StatusCheck, null, 1000, 1000);
         }
 
 
         // SCRIPTHUB GRID FUNCTIONS //
-
-        // https://learn.microsoft.com/en-us/dotnet/desktop/wpf/properties/dependency-properties-overview?view=netdesktop-6.0
         public static readonly DependencyProperty ScriptStringVal = DependencyProperty.Register("ScriptString", typeof(ScriptDetails), typeof(TabThingy));
 
         public struct ScriptDetails // String for the script itself
@@ -1000,7 +761,6 @@ namespace MainDabRedo
             public string ScriptExecute;
         }
 
-        // Get details of script
         public ScriptDetails SetStringValue
         {
             get => (ScriptDetails)GetValue(ScriptStringVal);
@@ -1019,17 +779,17 @@ namespace MainDabRedo
         // Multi Roblox Instance
         private void Button_Click_3(object sender, RoutedEventArgs e)
         {
-            if (File.Exists("Applications\\MultipleRobloxInstances.exe"))
+            if (File.Exists(Paths.Resolve("Applications\\MultipleRobloxInstances.exe")))
             {
-                Process.Start("Applications\\MultipleRobloxInstances.exe");
+                Process.Start(new ProcessStartInfo(Paths.Resolve("Applications\\MultipleRobloxInstances.exe")) { WorkingDirectory = Paths.Base });
             }
             else
             {
                 MessageBox.Show("Downloading Multiple Roblox Instances. Click OK to continue.", "MainDab");
 
-                WebStuff.DownloadFile("https://github.com/Avaluate/MultipleRobloxInstances/releases/download/v2.0/MultipleRobloxInstances.exe", "Applications\\MultipleRobloxInstances.exe");
+                WebStuff.DownloadFile("https://github.com/Avaluate/MultipleRobloxInstances/releases/download/v2.0/MultipleRobloxInstances.exe", Paths.Resolve("Applications\\MultipleRobloxInstances.exe"));
                 WebStuff.Dispose();
-                Process.Start("Applications\\MultipleRobloxInstances.exe");
+                Process.Start(new ProcessStartInfo(Paths.Resolve("Applications\\MultipleRobloxInstances.exe")) { WorkingDirectory = Paths.Base });
                 MessageBox.Show("Multiple Roblox downloaded and started!", "MainDab");
             }
         }
@@ -1037,32 +797,30 @@ namespace MainDabRedo
         // FPS unlocker
         private void Button_Click_2(object sender, RoutedEventArgs e)
         {
-            if (File.Exists("Applications\\rbxfpsunlocker.exe"))
+            if (File.Exists(Paths.Resolve("Applications\\rbxfpsunlocker.exe")))
             {
-                Process.Start("Applications\\rbxfpsunlocker.exe");
+                Process.Start(new ProcessStartInfo(Paths.Resolve("Applications\\rbxfpsunlocker.exe")) { WorkingDirectory = Paths.Base });
             }
             else
             {
                 MessageBox.Show("Downloading FPS Unlocker. Click OK to continue.", "MainDab");
                 // Taken from https://github.com/axstin/rbxfpsunlocker
-                WebStuff.DownloadFile("https://github.com/Avaluate/MainDabWeb/blob/master/rbxfpsunlocker.exe?raw=true", "Applications\\rbxfpsunlocker.exe");
+                WebStuff.DownloadFile("https://github.com/Avaluate/MainDabWeb/blob/master/rbxfpsunlocker.exe?raw=true", Paths.Resolve("Applications\\rbxfpsunlocker.exe"));
                 WebStuff.Dispose();
-                Process.Start("Applications\\rbxfpsunlocker.exe");
+                Process.Start(new ProcessStartInfo(Paths.Resolve("Applications\\rbxfpsunlocker.exe")) { WorkingDirectory = Paths.Base });
                 MessageBox.Show("FPS unlocker downloaded and started!", "MainDab");
             }
         }
 
         // SETTINGS GRID FUNCTIONS //
-        // There are multiple tabs on this grid //
 
         // WeAreDevs API selection
         private void Button_Click_1(object sender, RoutedEventArgs e)
         {
             Execution.SelectedAPI.API = "Selected API: WeAreDevs API";
             CurrentAPILabel.Content = "Using WeAreDevs API";
-            RegistryKey key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\MainDabData");
-            key.SetValue("DLL", "Selected API: WeAreDevs API");
-            key.Close();
+            Config.Current.DLL = "Selected API: WeAreDevs API";
+            Config.Current.Save();
             MessageBox.Show("API set to WeAreDevs", "MainDab");
         }
 
@@ -1073,209 +831,89 @@ namespace MainDabRedo
         }
 
         // General options //
-        // Most of the code here is pretty much self explanatory
-        // Topmost enable/disable
         private void TopmostFunc(object sender, RoutedEventArgs e)
         {
-            RegistryKey SettingReg = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\MainDabSettings"); // From the settings we saved
-            if (SettingReg != null)
+            Config config = Config.Current;
+            config.TopMost = !config.TopMost;
+            config.Save();
+
+            if (config.TopMost)
             {
-                string TopMostSetting = SettingReg.GetValue("TOPMOST").ToString();
-                if (TopMostSetting == "Yes")
-                {
-                    RegistryKey key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\MainDabSettings");
-                    key.SetValue("TOPMOST", "No");
-                    key.Close();
-                    TopMostButton.Background = new SolidColorBrush(Color.FromArgb(20, 33, 33, 33));
-                    TopMostButton.Content = "Disabled";
-                    Topmost = false;
-                }
-                else
-                {
-                    RegistryKey key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\MainDabSettings");
-                    key.SetValue("TOPMOST", "Yes");
-                    key.Close();
-                    TopMostButton.Background = new SolidColorBrush(Color.FromArgb(20, 11, 47, 199));
-                    TopMostButton.Content = "Enabled";
-                    Topmost = true;
-                }
-            }
-            else
-            {
-                RegistryKey key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\MainDabSettings");
-                key.SetValue("TOPMOST", "Yes");
-                key.Close();
                 TopMostButton.Background = new SolidColorBrush(Color.FromArgb(20, 11, 47, 199));
                 TopMostButton.Content = "Enabled";
                 Topmost = true;
             }
-
+            else
+            {
+                TopMostButton.Background = new SolidColorBrush(Color.FromArgb(20, 33, 33, 33));
+                TopMostButton.Content = "Disabled";
+                Topmost = false;
+            }
         }
-
-        // Load the setting for it
         private void TopmostFuncSetting(object sender, RoutedEventArgs e)
         {
-            RegistryKey SettingReg = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\MainDabSettings");
-            if (SettingReg != null)
+            if (Config.Current.TopMost)
             {
-                string TopMostSetting = SettingReg.GetValue("TOPMOST").ToString();
-                if (TopMostSetting == "Yes")
-                {
-                    TopMostButton.Content = "Enabled";
-                    TopMostButton.Background = new SolidColorBrush(Color.FromArgb(20, 11, 47, 199));
-                    Topmost = true;
-                }
+                TopMostButton.Content = "Enabled";
+                TopMostButton.Background = new SolidColorBrush(Color.FromArgb(20, 11, 47, 199));
+                Topmost = true;
             }
-
         }
-
-        // Discord RPC enable/disable function
         private void DiscordRPCFunc(object sender, RoutedEventArgs e)
         {
-            RegistryKey SettingReg = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\MainDabRPC");
-            if (SettingReg != null)
+            Config config = Config.Current;
+            config.DiscordRPC = !config.DiscordRPC;
+            config.Save();
+
+            if (config.DiscordRPC)
             {
-                string TopMostSetting = SettingReg.GetValue("DISCORDRPC").ToString();
-                if (TopMostSetting == "Yes")
-                {
-                    RegistryKey key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\MainDabRPC");
-                    key.SetValue("DISCORDRPC", "No");
-                    key.Close();
-                    DiscordRPCButton.Background = new SolidColorBrush(Color.FromArgb(20, 33, 33, 33));
-                    DiscordRPCButton.Content = "Disabled";
-                    MessageBox.Show("Discord RPC disabled, MainDab will now close. Please reopen MainDab to apply settings.", "MainDab");
-                    Environment.Exit(0);
-                }
-                else
-                {
-                    RegistryKey key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\MainDabRPC");
-                    key.SetValue("DISCORDRPC", "Yes");
-                    key.Close();
-                    DiscordRPCButton.Content = "Enabled";
-                    DiscordRPCButton.Background = new SolidColorBrush(Color.FromArgb(20, 11, 47, 199));
-                    MessageBox.Show("Discord RPC enabled, MainDab will now close. Please reopen MainDab to apply settings.", "MainDab");
-                    Environment.Exit(0);
-                }
+                DiscordRPCButton.Content = "Enabled";
+                DiscordRPCButton.Background = new SolidColorBrush(Color.FromArgb(20, 11, 47, 199));
+                MessageBox.Show("Discord RPC enabled, MainDab will now close. Please reopen MainDab to apply settings.", "MainDab");
             }
             else
             {
-                RegistryKey key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\MainDabRPC");
-                key.SetValue("DISCORDRPC", "Yes");
-                key.Close();
-                DiscordRPCButton.Content = "Enabled";
-                DiscordRPCButton.Background = new SolidColorBrush(Color.FromArgb(30, 11, 47, 199));
-                MessageBox.Show("Discord RPC enabled, MainDab will now close. Please reopen MainDab to apply settings.", "MainDab");
-                Environment.Exit(0);
+                DiscordRPCButton.Background = new SolidColorBrush(Color.FromArgb(20, 33, 33, 33));
+                DiscordRPCButton.Content = "Disabled";
+                MessageBox.Show("Discord RPC disabled, MainDab will now close. Please reopen MainDab to apply settings.", "MainDab");
             }
-        }
 
-        // Load setting for Discord RPC
+            Environment.Exit(0);
+        }
         private void DiscordRPCSetting(object sender, RoutedEventArgs e)
         {
-            if (Registry.CurrentUser.OpenSubKey(@"SOFTWARE\MainDabRPC") != null)
+            if (Config.Current.DiscordRPC)
             {
-                RegistryKey SettingReg = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\MainDabRPC");
-                if (SettingReg != null)
-                {
-                    if (SettingReg.GetValue("DISCORDRPC").ToString() != null)
-                    {
-                        string TopMostSetting = SettingReg.GetValue("DISCORDRPC").ToString();
-                        if (TopMostSetting == "Yes")
-                        {
-                            DiscordRPCButton.Content = "Enabled";
-                            DiscordRPCButton.Background = new SolidColorBrush(Color.FromArgb(20, 11, 47, 199));
-                            DiscordRPC();
-                        }
-                    }
-                }
-                else
-                {
-                    DiscordRPCButton.Background = new SolidColorBrush(Color.FromRgb(40, 195, 126));
-                    DiscordRPCButton.Foreground = new SolidColorBrush(Color.FromRgb(255, 255, 255));
-                    DiscordRPC();
-                }
-            }
-            else
-            {
-                RegistryKey key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\MainDabRPC");
-                key.SetValue("DISCORDRPC", "Yes");
-                key.Close();
-                DiscordRPCButton.Background = new SolidColorBrush(Color.FromRgb(40, 195, 126));
-                DiscordRPCButton.Foreground = new SolidColorBrush(Color.FromRgb(255, 255, 255));
+                DiscordRPCButton.Content = "Enabled";
+                DiscordRPCButton.Background = new SolidColorBrush(Color.FromArgb(20, 11, 47, 199));
                 DiscordRPC();
             }
         }
 
-        // Use custom theme function
         private void UseCustomTheme(object sender, RoutedEventArgs e)
         {
-            RegistryKey SettingReg = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\MainDabTheme");
-            if (SettingReg != null)
+            if (IsDefaultTheme == false)
             {
-                if (IsDefaultTheme == false)
-                {
-                    RegistryKey key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\MainDabTheme"); // Save the settings in registry
-                    key.SetValue("ISDEFAULT", "No");
-                    key.SetValue("LEFTRGB", LeftRGB);
-                    key.SetValue("RIGHTRGB", RightRGB);
-                    key.SetValue("BGIMAGEURL", BGImageURL);
-                    key.SetValue("BGTRANSPARENCY", BGTransparency);
-                    key.Close();
-                    MessageBox.Show("Theme settings saved!", "MainDab");
-                }
-                else
-                {
-                    // Do nothing lol
-                    MessageBox.Show("Theme settings saved!", "MainDab");
-                }
+                Config config = Config.Current;
+                config.IsDefaultTheme = false;
+                config.Theme.TopLeftBorderColour = LeftRGB;
+                config.Theme.BottomRightBorderColour = RightRGB;
+                config.Theme.BackgroundImageURL = BGImageURL;
+                config.Theme.BackgroundImageTransparency = BGTransparency;
+                config.Save();
             }
-            else
-            {
-                RegistryKey key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\MainDabTheme");
-                key.SetValue("ISDEFAULT", "No");
-                key.SetValue("LEFTRGB", LeftRGB);
-                key.SetValue("RIGHTRGB", RightRGB);
-                key.SetValue("BGIMAGEURL", BGImageURL);
-                key.SetValue("BGTRANSPARENCY", BGTransparency);
-                key.Close();
-                MessageBox.Show("Theme settings saved!", "MainDab");
-            }
-        }
 
-        // Reset to default theme function
+            MessageBox.Show("Theme settings saved!", "MainDab");
+        }
         private void ResetTheme(object sender, RoutedEventArgs e)
         {
-            RegistryKey SettingReg = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\MainDabTheme");
-            if (SettingReg != null)
-            {
-                if (IsDefaultTheme == false)
-                {
-                    IsDefaultTheme = true;
-                    RegistryKey key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\MainDabTheme");
-                    key.SetValue("ISDEFAULT", "Yes");
-                    key.Close();
-                    MessageBox.Show("Theme settings reset! Please reopen MainDab.", "MainDab");
-                }
-                else
-                {
-                    // Do nothing lol
-                    MessageBox.Show("Theme settings reset! Please reopen MainDab.", "MainDab");
-                }
-            }
-            else
-            {
-                IsDefaultTheme = true;
-                RegistryKey key = Registry.CurrentUser.CreateSubKey(@"SOFTWARE\MainDabTheme");
-                key.SetValue("ISDEFAULT", "Yes");
-                key.Close();
-                MessageBox.Show("Theme settings reset! Please reopen MainDab.", "MainDab");
-            }
+            IsDefaultTheme = true;
+            Config.Current.IsDefaultTheme = true;
+            Config.Current.Save();
+            MessageBox.Show("Theme settings reset! Please reopen MainDab.", "MainDab");
         }
 
         // Theme options //
-        // This part took time to make as well btw
-
-        // Apply theme button
         private void ThemeApply(object sender, RoutedEventArgs e)
         {
             try
@@ -1321,7 +959,6 @@ namespace MainDabRedo
 
         }
 
-        // To be removed soon
         private void ThemeDemo1(object sender, RoutedEventArgs e)
         {
             LeftGradient.Text = "#4C464646";
@@ -1349,62 +986,11 @@ namespace MainDabRedo
             BGTransparency = "20";
         }
 
-        // I'm just keeping this function here for now
-        private void JSON(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                // Deserialise first
-                // Might be a bad way but works for such a small purpose
-                var jsonfile = File.ReadAllText("Themes\\theme.json");
-                var stuff = JObject.Parse(jsonfile);
-
-                // Declare
-                var conv = new ColorConverter();
-
-                // Border setting first
-                var left = (Color)conv.ConvertFrom(stuff.SelectToken("TopLeftBorderColour").Value<string>());
-                var right = (Color)conv.ConvertFrom(stuff.SelectToken("BottomRightBorderColour").Value<string>());
-
-                // Actual setting
-                LinearGradientBrush brushy = new LinearGradientBrush();
-                brushy.StartPoint = new Point(0, 0);
-                brushy.EndPoint = new Point(1, 1);
-                brushy.GradientStops.Add(new GradientStop(left, 0.0));
-                brushy.GradientStops.Add(new GradientStop(right, 1.0));
-                WindowBorder.BorderBrush = brushy;
-
-                // Image transparency
-                float transparencyval = float.Parse(stuff.SelectToken("BackgroundImageTransparency").Value<string>());
-                transparencyval = transparencyval / 100;
-
-                // Image stuff
-                ImageBrush bb = new ImageBrush();
-                Image image = new Image();
-
-                image.Source = new BitmapImage(new Uri(stuff.SelectToken("BackgroundImageURL").Value<string>()));
-                image.Opacity = transparencyval; // Just in case
-
-                bb.ImageSource = image.Source;
-                bb.Opacity = transparencyval; // Just in case
-
-                MainGrid.Background = bb;
-                MainGrid.Background.Opacity = transparencyval; // Just in case
-
-                //MessageBox.Show("Theme set!", "MainDab");
-            }
-            catch
-            {
-                MessageBox.Show("Did you put in the right hex code format and image url?", "MainDab");
-            }
-        }
-
-        // When listbox loaded
         private void ThemeListBox_Loaded(object sender, RoutedEventArgs e)
         {
-            string[] fileEntries = Directory.GetFiles("Themes"); // Get stuff from folder
+            string[] fileEntries = Directory.GetFiles(Paths.Resolve("Themes")); // Get stuff from folder
             foreach (string fileName in fileEntries)
-                ThemeListBox.Items.Add(fileName.Remove(0, 7));
+                ThemeListBox.Items.Add(Path.GetFileName(fileName));
         }
 
         private void ListBoxSelect(object sender, SelectionChangedEventArgs e) // When something is selected on the list
@@ -1418,30 +1004,23 @@ namespace MainDabRedo
             else
             {
                 string filepath = item.ToString();
-                filepath = "Themes\\" + filepath;
+                filepath = Paths.Resolve("Themes\\" + filepath);
                 try
                 {
-
-                    // Deserialise first
-                    // Might be a bad way but works for such a small purpose
-                    // MessageBox.Show(filepath);
-
-                    var jsonfile = File.ReadAllText(filepath);
-                    var stuff = JObject.Parse(jsonfile);
+                    var theme = JsonConvert.DeserializeObject<ThemeSettings>(File.ReadAllText(filepath));
 
                     // Declare
                     var conv = new ColorConverter();
 
                     // Name
-                    CreatorName.Text = stuff.SelectToken("MadeBy").Value<string>();
-
+                    CreatorName.Text = theme.MadeBy;
 
                     // Border setting first
-                    var left = (Color)conv.ConvertFrom(stuff.SelectToken("TopLeftBorderColour").Value<string>());
-                    var right = (Color)conv.ConvertFrom(stuff.SelectToken("BottomRightBorderColour").Value<string>());
+                    var left = (Color)conv.ConvertFrom(theme.TopLeftBorderColour);
+                    var right = (Color)conv.ConvertFrom(theme.BottomRightBorderColour);
 
-                    LeftGradient.Text = stuff.SelectToken("TopLeftBorderColour").Value<string>();
-                    RightGradient.Text = stuff.SelectToken("BottomRightBorderColour").Value<string>();
+                    LeftGradient.Text = theme.TopLeftBorderColour;
+                    RightGradient.Text = theme.BottomRightBorderColour;
 
                     // Actual setting
                     LinearGradientBrush brushy = new LinearGradientBrush();
@@ -1452,7 +1031,7 @@ namespace MainDabRedo
                     WindowBorder.BorderBrush = brushy;
 
                     // Image transparency
-                    float transparencyval = float.Parse(stuff.SelectToken("BackgroundImageTransparency").Value<string>());
+                    float transparencyval = float.Parse(theme.BackgroundImageTransparency);
                     ImageTransparency.Text = transparencyval.ToString();
 
                     transparencyval = transparencyval / 100;
@@ -1461,9 +1040,9 @@ namespace MainDabRedo
                     ImageBrush bb = new ImageBrush();
                     Image image = new Image();
 
-                    image.Source = new BitmapImage(new Uri(stuff.SelectToken("BackgroundImageURL").Value<string>()));
+                    image.Source = new BitmapImage(new Uri(theme.BackgroundImageURL));
                     image.Opacity = transparencyval; // Just in case
-                    ImageLink.Text = stuff.SelectToken("BackgroundImageURL").Value<string>();
+                    ImageLink.Text = theme.BackgroundImageURL;
 
                     bb.ImageSource = image.Source;
                     bb.Opacity = transparencyval; // Just in case
@@ -1473,10 +1052,10 @@ namespace MainDabRedo
 
                     // Default theme
                     IsDefaultTheme = false;
-                    LeftRGB = stuff.SelectToken("TopLeftBorderColour").Value<string>();
-                    RightRGB = stuff.SelectToken("BottomRightBorderColour").Value<string>();
-                    BGImageURL = stuff.SelectToken("BackgroundImageURL").Value<string>();
-                    BGTransparency = stuff.SelectToken("BackgroundImageTransparency").Value<string>();
+                    LeftRGB = theme.TopLeftBorderColour;
+                    RightRGB = theme.BottomRightBorderColour;
+                    BGImageURL = theme.BackgroundImageURL;
+                    BGTransparency = theme.BackgroundImageTransparency;
 
                     //MessageBox.Show("Theme set!", "MainDab");
                 }
@@ -1489,34 +1068,32 @@ namespace MainDabRedo
 
         private void ThemeSave(object sender, RoutedEventArgs e)
         {
-            // Instead of properly sterialising the json file properly, we can manually write it ourselves
-            string FinalJson = ("{\n" +
-                "  \"MadeBy\" : \"" + CreatorName.Text + "\",\n" +
-                "  \"TopLeftBorderColour\" : \"" + LeftGradient.Text + "\",\n" +
-                "  \"BottomRightBorderColour\" : \"" + RightGradient.Text + "\",\n" +
-                "  \"BackgroundImageURL\" : \"" + ImageLink.Text + "\",\n" +
-                "  \"BackgroundImageTransparency\" : \"" + ImageTransparency.Text + "\"\n" +
-                "}"); // I didn't want to go though so much trouble figuring out steralisation, bear with this
+            var theme = new ThemeSettings
+            {
+                MadeBy = CreatorName.Text,
+                TopLeftBorderColour = LeftGradient.Text,
+                BottomRightBorderColour = RightGradient.Text,
+                BackgroundImageURL = ImageLink.Text,
+                BackgroundImageTransparency = ImageTransparency.Text
+            };
 
             SaveFileDialog saveFileDialog = new SaveFileDialog();
             saveFileDialog.Filter = "JSON file (*.json)|*.json";
             if (saveFileDialog.ShowDialog() == true)
-                File.WriteAllText(saveFileDialog.FileName, FinalJson); // Save file
-
+                File.WriteAllText(saveFileDialog.FileName, JsonConvert.SerializeObject(theme, Newtonsoft.Json.Formatting.Indented));
         }
 
-        // Download themes button
         private void ThemeDownload(object sender, RoutedEventArgs e)
         {
             ThemeListBox.Items.Clear();
             DownloadMessage.Visibility = Visibility.Visible;
-            if (!Directory.Exists("Themes"))
+            if (!Directory.Exists(Paths.Resolve("Themes")))
             {
-                Directory.CreateDirectory("Themes"); // just checking, just checking.
+                Directory.CreateDirectory(Paths.Resolve("Themes")); // just checking, just checking.
             }
-            string[] fileEntriesasdasd = Directory.GetFiles("Themes");
+            string[] fileEntriesasdasd = Directory.GetFiles(Paths.Resolve("Themes"));
             foreach (string fileNameb in fileEntriesasdasd)
-                ThemeListBox.Items.Add(fileNameb.Remove(0, 7));
+                ThemeListBox.Items.Add(Path.GetFileName(fileNameb));
 
             new Thread(() =>
             {
@@ -1535,11 +1112,11 @@ namespace MainDabRedo
                 {
                     string FileName = item.filename;
                     string URL = item.themeurl;
-                    if (File.Exists("Themes\\" + FileName))
+                    if (File.Exists(Paths.Resolve("Themes\\" + FileName)))
                     {
-                        File.Delete("Themes\\" + FileName); // Update themes
+                        File.Delete(Paths.Resolve("Themes\\" + FileName)); // Update themes
                     }
-                    WebStuff.DownloadFile(URL, "Themes\\" + FileName);
+                    WebStuff.DownloadFile(URL, Paths.Resolve("Themes\\" + FileName));
                     this.Dispatcher.Invoke(() =>
                     {
                         if (ThemeListBox.Items.Contains(FileName))
@@ -1567,71 +1144,7 @@ namespace MainDabRedo
             DownloadMessage.Visibility = Visibility.Hidden; // For the animation
         }
 
-        // OTHER FUNCTIONS //
-
-        // Originally we thought WeAreDevs would sponsor MainDab. Turns out not. I'm still salty about that.
-        private void TextBlock_MouseDown_2(object sender, MouseButtonEventArgs e)
-        {
-            Process.Start("https://wearedevs.net/"); // As asked, the link is correct
-        }
-
-        private void LoadingScreenLoaded(object sender, RoutedEventArgs e)
-        {
-
-        }
-
-
-        private void TextBox_TextChanged(object sender, TextChangedEventArgs e)
-        {
-
-        }
-
-        private void TextBox_TextChangedAsync(object sender, TextChangedEventArgs e)
-        {
-            // This is likely a very inefficient method of searching, if there are better ways, I would like to know
-            // The CPU usage rises while searching
-            if (IsScriptHubOpened == true)
-            {
-                new Thread(() =>
-                {
-                    this.Dispatcher.Invoke(() => // Prevent error from this being done on "another thread"
-                    {
-                        WP.Children.Clear();
-
-                        foreach (var scriptData in scripts)
-                        {
-                            var obj = new TabThingy
-                            {
-                                Script = (ScriptHub.ScriptData)scriptData
-                            };
-
-                            if (GeneralScriptSearch.Text == "" || GeneralScriptSearch.Text == "Search for a script here" || GeneralScriptSearch.IsFocused == false || GeneralScriptSearch.IsKeyboardFocused == false)
-                            {
-                                // Functions for buttons
-                                obj.Executed += (_, _) => Execution.ExecutionHandler.Execute(obj.Script.Script);
-                                obj.CopyScript += (_, _) => Clipboard.SetText(obj.Script.Script);
-                                WP.Children.Add(obj); // Add objects into scripthub panel
-                            }
-
-                            else if (obj.ScriptTitle.Content.ToString().ToLower().Contains(GeneralScriptSearch.Text.ToLower()) == true || obj.Description.Text.ToString().ToLower().Contains(GeneralScriptSearch.Text.ToLower()) == true || obj.Credit.Content.ToString().ToLower().Contains(GeneralScriptSearch.Text.ToLower()) == true)
-                            {
-                                // Functions for buttons
-                                obj.Executed += (_, _) => Execution.ExecutionHandler.Execute(obj.Script.Script);
-                                obj.CopyScript += (_, _) => Clipboard.SetText(obj.Script.Script);
-                                WP.Children.Add(obj); // Add objects into scripthub panel
-                            }
-
-                        }
-                        GC.Collect();
-
-                    });
-
-                })
-
-                { }.Start();
-            }
-        }
-
+        private void LoadingScreenLoaded(object sender, RoutedEventArgs e) { }
         private void GeneralScriptSearch_GotFocus(object sender, RoutedEventArgs e)
         {
             if (GeneralScriptSearch.Text == "Search for a script here")
@@ -1667,17 +1180,8 @@ namespace MainDabRedo
             }
         }
 
-        private void WP1_LoadedAsync(object sender, RoutedEventArgs e)
-        {
+        private void WP1_LoadedAsync(object sender, RoutedEventArgs e) { }
 
-
-        }
-
-        private void GameScriptTextChanged(object sender, TextChangedEventArgs e)
-        {
-
-
-        }
 
         private void GameScriptSearch_GotFocus(object sender, RoutedEventArgs e)
         {
@@ -1727,11 +1231,6 @@ namespace MainDabRedo
             ToolsGrid.Visibility = Visibility.Hidden;
             CustomisationGrid.Visibility = Visibility.Hidden;
             SettingsGrid.Visibility = Visibility.Hidden;
-        }
-
-        private void RadioButton_Checked(object sender, RoutedEventArgs e)
-        {
-
         }
 
         private void HomeRadioButtonClick(object sender, RoutedEventArgs e)
@@ -1849,12 +1348,9 @@ namespace MainDabRedo
 
         private void SearchGameHub(object sender, RoutedEventArgs e)
         {
-            // This is likely a very inefficient method of searching, if there are better ways, I would like to know
-            // The CPU usage rises while searching
-
             new Thread(() =>
             {
-                this.Dispatcher.Invoke(() => // Prevent error from this being done on "another thread"
+                this.Dispatcher.Invoke(() =>
                 {
                     WP1.Children.Clear();
 
@@ -1903,8 +1399,6 @@ namespace MainDabRedo
 
         private void SearchScriptHub(object sender, RoutedEventArgs e)
         {
-            // This is likely a very inefficient method of searching, if there are better ways, I would like to know
-            // The CPU usage rises while searching
             if (IsScriptHubOpened == true)
             {
                 new Thread(() =>
@@ -1960,15 +1454,10 @@ namespace MainDabRedo
 
         private void WRDStatus_Loaded_1(object sender, RoutedEventArgs e)
         {
-            // wrd status checker
-
             string WRDStatusDl = WebStuff.DownloadString("https://cdn.wearedevs.net/software/jjsploit/tauri.json");
-
-
-
-
             dynamic WRDStatusFormat = JsonConvert.DeserializeObject(WRDStatusDl);
             bool IsWRDPatched = WRDStatusFormat.patched;
+
             WRDStatusTextFromWe.Text = $"Message from WRD: {WRDStatusFormat.serverMessage}";
 
             if (!IsWRDPatched) // not patch
@@ -1981,9 +1470,6 @@ namespace MainDabRedo
                 WRDStatus.Fill = new SolidColorBrush(Color.FromRgb(255, 30, 30));
                 WRDStatusText.Text = "Currently patched";
             }
-
-
-
         }
 
         private void JoinTelegramGroup(object sender, MouseButtonEventArgs e)

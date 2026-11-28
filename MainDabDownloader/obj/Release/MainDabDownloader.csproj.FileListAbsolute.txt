@@ -1,10 +1,15 @@
 E:\Development\MainDab\MainDabDownloader\bin\Release\MainDabDownloader.exe.config
 E:\Development\MainDab\MainDabDownloader\bin\Release\MainDabDownloader.exe
 E:\Development\MainDab\MainDabDownloader\bin\Release\MainDabDownloader.pdb
+E:\Development\MainDab\MainDabDownloader\bin\Release\Microsoft.Bcl.AsyncInterfaces.xml
+E:\Development\MainDab\MainDabDownloader\bin\Release\Microsoft.Extensions.DependencyInjection.Abstractions.xml
 E:\Development\MainDab\MainDabDownloader\bin\Release\Microsoft.Extensions.Logging.Abstractions.xml
 E:\Development\MainDab\MainDabDownloader\bin\Release\Newtonsoft.Json.xml
+E:\Development\MainDab\MainDabDownloader\bin\Release\System.Buffers.xml
 E:\Development\MainDab\MainDabDownloader\bin\Release\System.Diagnostics.DiagnosticSource.xml
-E:\Development\MainDab\MainDabDownloader\bin\Release\System.Reactive.xml
+E:\Development\MainDab\MainDabDownloader\bin\Release\System.Drawing.Common.xml
+E:\Development\MainDab\MainDabDownloader\bin\Release\System.Memory.xml
+E:\Development\MainDab\MainDabDownloader\bin\Release\System.Numerics.Vectors.xml
 E:\Development\MainDab\MainDabDownloader\bin\Release\System.Runtime.CompilerServices.Unsafe.xml
 E:\Development\MainDab\MainDabDownloader\bin\Release\System.Threading.Tasks.Extensions.xml
 E:\Development\MainDab\MainDabDownloader\bin\Release\WpfAnimatedGif.xml
@@ -20,6 +25,7 @@ E:\Development\MainDab\MainDabDownloader\obj\Release\MainDabDownloader.csproj.Ge
 E:\Development\MainDab\MainDabDownloader\obj\Release\MainDabDownloader.csproj.CoreCompileInputs.cache
 E:\Development\MainDab\MainDabDownloader\obj\Release\MainDabDownloader.sourcelink.json
 E:\Development\MainDab\MainDabDownloader\obj\Release\MainDabDownloader.csproj.Fody.CopyLocal.cache
+E:\Development\MainDab\MainDabDownloader\obj\Release\MainDabDownloader.csproj.Fody.RuntimeCopyLocal.cache
 E:\Development\MainDab\MainDabDownloader\obj\Release\MainDabD.CB16A703.Up2Date
 E:\Development\MainDab\MainDabDownloader\obj\Release\MainDabDownloader.exe
 E:\Development\MainDab\MainDabDownloader\obj\Release\MainDabDownloader.pdb

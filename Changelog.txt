@@ -1,3 +1,26 @@
+== MainDab 15.3 REL Released ==
+Build number: 177
+Release date: 28 November 2026
+
+Update information
+This is a much needed major quality of life update for MainDab. The MainDab 15.2
+Release was poorly pushed and had multiple flaws which made injection unstable. Namely, the key
+system bypass was flawed
+
+The MainDab Ministry of Transportation continues to deliver on MainDab's original
+promise of a transparent Roblox executor frontend, without adverts and malware, even after
+the MainDab Roblox Executor officially discontinued in 2023.
+
+Fixes/removals
+• Fixed MainDab refusing to inject if certain files were not present
+• Web server (key system bypass) certificate deleted after usage
+• hosts.txt reverted after usage
+
+Updates
+None
+
+<------------------------------------------------------------------------------------------------------------------------------------->
+
 == MainDab 15.2 SP2 Released ==
 Build number: 176
 Release date: 22 January 2026

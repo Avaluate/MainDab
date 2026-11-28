@@ -9,7 +9,7 @@
         xmlns:avalonedit="http://icsharpcode.net/sharpdevelop/avalonedit" x:Name="MainWin" x:Class="MainDabRedo.MainWindow"
     
         mc:Ignorable="d"
-        Title="MainDab" ResizeMode="NoResize" Height="416.65" Width="699.896" Background="{x:Null}" Foreground="#FF939292" Closing="MainWin_Closing" AllowsTransparency="True" WindowStyle="None" Icon="Untitled drawing (40).png" KeyDown="MainWin_KeyDown">
+        Title="MainDab" ResizeMode="NoResize" Height="416.65" Width="699.896" Background="{x:Null}" Foreground="#FF939292" Closing="MainWin_Closing" AllowsTransparency="True" WindowStyle="None" Icon="ImageResources/MainDabIcon.png" KeyDown="MainWin_KeyDown">
 
     <Window.Triggers>
         <EventTrigger RoutedEvent="Window.Unloaded">
@@ -1353,7 +1353,7 @@
                     </Viewbox.Style>
                     <Grid x:Name="HelpGrid" Height="30" Width="139">
                         <Border x:Name="HelpBorder" BorderThickness="1" HorizontalAlignment="Left" Height="30" CornerRadius="0 9 9 0" VerticalAlignment="Top" Width="139" Background="#7F191919" MouseDown="Help" BorderBrush="#FF383A3C"/>
-                        <Image x:Name="HelpIcon"  RenderOptions.BitmapScalingMode="HighQuality" RenderOptions.EdgeMode="Aliased" HorizontalAlignment="Left" Height="20" Margin="5,5,0,0" VerticalAlignment="Top" Width="20" Source="/WebsiteIcon.png" Opacity="0.75"/>
+                        <Image x:Name="HelpIcon"  RenderOptions.BitmapScalingMode="HighQuality" RenderOptions.EdgeMode="Aliased" HorizontalAlignment="Left" Height="20" Margin="5,5,0,0" VerticalAlignment="Top" Width="20" Source="ImageResources/WebsiteIcon.png" Opacity="0.75"/>
                         <TextBlock x:Name="HelpText" HorizontalAlignment="Left" Height="20" TextWrapping="Wrap" VerticalAlignment="Top" Width="88" Foreground="#FFEAEAEA" FontFamily="Calibri Light" FontSize="16" Margin="35,5,0,0" RenderTransformOrigin="1.338,2.769" MouseDown="Help">
                             <TextBlock.RenderTransform>
                                 <TransformGroup>
@@ -1362,7 +1362,7 @@
                                     <RotateTransform/>
                                     <TranslateTransform X="-4.365"/>
                                 </TransformGroup>
-                            </TextBlock.RenderTransform><Run Text="Help "/><Run Language="en-hk" Text="Website"/></TextBlock>
+                            </TextBlock.RenderTransform><Run Language="en-gb" Text="Get help"/></TextBlock>
                     </Grid>
                 </Viewbox>
                 <Viewbox x:Name="JoinTelegram" Grid.ColumnSpan="3" Margin="18,164,498,186" Stretch="Fill" Opacity="0.75">
@@ -1504,7 +1504,7 @@
                     </Style>
                 </Image.Style>
             </Image>
-            <Image x:Name="GameHubPage" HorizontalAlignment="Left" Height="30" Margin="-37,18,0,0" VerticalAlignment="Top" Width="22" Source="gamepad.png" RenderOptions.BitmapScalingMode="HighQuality" RenderOptions.EdgeMode="Aliased" MouseDown="GameHubOpen" Grid.RowSpan="2" Grid.Row="3" Opacity="0.295">
+            <Image x:Name="GameHubPage" HorizontalAlignment="Left" Height="30" Margin="-37,18,0,0" VerticalAlignment="Top" Width="22" Source="ImageResources/GamePad.png" RenderOptions.BitmapScalingMode="HighQuality" RenderOptions.EdgeMode="Aliased" MouseDown="GameHubOpen" Grid.RowSpan="2" Grid.Row="3" Opacity="0.295">
                 <Image.Style>
                     <Style TargetType="{x:Type Image}">
                         <Style.Triggers>
@@ -1840,7 +1840,7 @@
                 <TextBlock HorizontalAlignment="Left" Height="30" TextWrapping="Wrap" Text="Script Hub" VerticalAlignment="Top" Width="140" Foreground="#FFE0E0E0" FontFamily="Calibri Light" FontSize="18" Margin="15,6,0,0" MouseDown="TextBlock_MouseDown" Grid.RowSpan="2"/>
                 <Rectangle Fill="#4C232323" HorizontalAlignment="Left" Height="23" Margin="14,34,0,0" Grid.RowSpan="2" VerticalAlignment="Top" Width="192"/>
                 <TextBox x:Name="GeneralScriptSearch" CaretBrush ="#FF898989" VerticalContentAlignment="Center" HorizontalAlignment="Left" Height="23" Margin="38,34,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="167" GotFocus="GeneralScriptSearch_GotFocus" LostFocus="GeneralScriptSearch_LostFocus" GotKeyboardFocus="GeneralScriptSearch_GotFocus" LostKeyboardFocus="GeneralScriptSearch_LostFocus" Background="{x:Null}" Foreground="#FF898989" Text="Search for a script here" BorderBrush="{x:Null}" FontSize="10" SelectionBrush="{x:Null}" Style="{DynamicResource TextBoxStyle1}"/>
-                <Image RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Left" Height="13" Margin="21,39,0,0" Grid.RowSpan="2" VerticalAlignment="Top" Width="19" Source="SearchBoxIcon.png" Opacity="0.3"/>
+                <Image RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Left" Height="13" Margin="21,39,0,0" Grid.RowSpan="2" VerticalAlignment="Top" Width="19" Source="ImageResources/SearchBoxIcon.png" Opacity="0.3"/>
                 <Button x:Name="SearchGameHubButton_Copy" Template ="{DynamicResource NoHighlightBut}" Content="Search" Margin="211,33.15,374.8,316.75" Background="#4C2C2C2C" Foreground="#FFADADAD" BorderBrush="{x:Null}" Click="SearchScriptHub" Opacity="0.75" Height="24.5" BorderThickness="0" FontSize="10">
                     <Button.Style>
                         <Style TargetType="{x:Type Button}">
@@ -1877,7 +1877,7 @@
                 <TextBlock HorizontalAlignment="Left" Height="30" TextWrapping="Wrap" Text="Game Hub" VerticalAlignment="Top" Width="140" Foreground="#FFE0E0E0" FontFamily="Calibri Light" FontSize="18" Margin="15,6,0,0" Grid.RowSpan="2"/>
                 <Rectangle Fill="#4C232323" HorizontalAlignment="Left" Height="23" Margin="14,34,0,0" Grid.RowSpan="2" VerticalAlignment="Top" Width="192"/>
                 <TextBox x:Name="GameScriptSearch" CaretBrush ="#FF898989" VerticalContentAlignment="Center" HorizontalAlignment="Left" Height="23" Margin="39,34,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="167" GotFocus="GameScriptSearch_GotFocus" LostFocus="GameScriptSearch_LostFocus" GotKeyboardFocus="GameScriptSearch_GotFocus" LostKeyboardFocus="GameScriptSearch_LostFocus" Background="{x:Null}" Foreground="#FF898989" Text="Search for a script here" BorderBrush="{x:Null}" FontSize="10" SelectionBrush="{x:Null}" Style="{DynamicResource TextBoxStyle1}"/>
-                <Image RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Left" Height="13" Margin="21,39,0,0" Grid.RowSpan="2" VerticalAlignment="Top" Width="19" Source="SearchBoxIcon.png" Opacity="0.3"/>
+                <Image RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Left" Height="13" Margin="21,39,0,0" Grid.RowSpan="2" VerticalAlignment="Top" Width="19" Source="ImageResources/SearchBoxIcon.png" Opacity="0.3"/>
                 <Button x:Name="SearchGameHubButton" Template ="{DynamicResource NoHighlightBut}" Content="Search" Margin="211,33,375,316.6" Background="#4C2C2C2C" Foreground="#FFADADAD" BorderBrush="{x:Null}" Click="SearchGameHub" Opacity="0.75" Height="24.5" BorderThickness="0" FontSize="10">
                     <Button.Style>
                         <Style TargetType="{x:Type Button}">
@@ -2424,9 +2424,9 @@
             <Border BorderThickness="1" HorizontalAlignment="Left" Height="15" Margin="85,10,0,0" CornerRadius="5 5 5 5" VerticalAlignment="Top" Width="28" MouseDown="Help" BorderBrush="#FF9B62F9" Grid.ColumnSpan="2">
                 <Grid/>
             </Border>
-            <TextBlock HorizontalAlignment="Center" Height="14" TextWrapping="Wrap" VerticalAlignment="Top" Width="28" Foreground="#FF9A9898" FontFamily="Calibri Light" Margin="85,11.8,51,0" MouseDown="TextBlock_MouseDown" Grid.ColumnSpan="2" FontSize="10" TextAlignment="Center"><Run Text="1"/><Run Language="en-hk" Text="5.2"/></TextBlock>
+            <TextBlock HorizontalAlignment="Center" Height="14" TextWrapping="Wrap" VerticalAlignment="Top" Width="28" Foreground="#FF9A9898" FontFamily="Calibri Light" Margin="85,11.8,51,0" MouseDown="TextBlock_MouseDown" Grid.ColumnSpan="2" FontSize="10" TextAlignment="Center"><Run Text="1"/><Run Text="5."/><Run Language="en-gb" Text="3"/></TextBlock>
             <Border BorderThickness="1" HorizontalAlignment="Left" Height="15" Margin="10.2,10,0,0" CornerRadius="5 5 5 5" VerticalAlignment="Top" Width="27" MouseDown="Help" BorderBrush="#FF4876E2" Grid.Column="1"/>
-            <TextBlock HorizontalAlignment="Left" Height="14" TextWrapping="Wrap" VerticalAlignment="Top" Width="26" Foreground="#FF9A9898" FontFamily="Calibri Light" Margin="10.8,12,0,0" MouseDown="TextBlock_MouseDown" FontSize="10" Grid.Column="1" TextAlignment="Center"><Run Text="SP"/><Run Language="en-hk" Text="2"/></TextBlock>
+            <TextBlock HorizontalAlignment="Left" Height="14" TextWrapping="Wrap" VerticalAlignment="Top" Width="26" Foreground="#FF9A9898" FontFamily="Calibri Light" Margin="10.8,12,0,0" MouseDown="TextBlock_MouseDown" FontSize="10" Grid.Column="1" TextAlignment="Center"><Run Language="en-gb" Text="REL"/></TextBlock>
             <Grid x:Name="LoadingScreen" HorizontalAlignment="Left" Height="417" Margin="-3,-3,-4.2,-2.395" Grid.RowSpan="12" VerticalAlignment="Top" Width="700" Grid.ColumnSpan="11" Visibility="Hidden">
                 <Grid x:Name="BG" HorizontalAlignment="Left" Height="417" VerticalAlignment="Top" Width="700" Background="#FF0C0C0C" Opacity="0.845"/>
                 <ProgressBar x:Name="LoadingScreenBar" Height="23" Margin="164,243,157,0" VerticalAlignment="Top" BorderBrush="#FF565656" Background="#26000000" BorderThickness="1" Style="{DynamicResource ProgressBarStyle1}" Foreground="#19717171" Loaded="LoadingScreenLoaded"/>

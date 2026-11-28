@@ -7,12 +7,12 @@ using System.Windows;
 // General Information about an assembly is controlled through the following
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("MainDab's Bootstrapper")]
-[assembly: AssemblyDescription("The downloader/updater for MainDab.")]
+[assembly: AssemblyTitle("MainDab Downloader")]
+[assembly: AssemblyDescription("A download and update 2-in-1 application for MainDab")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("MainDab")]
-[assembly: AssemblyProduct("MainDab Bootstrapper")]
-[assembly: AssemblyCopyright("Copyright ©  2023")]
+[assembly: AssemblyCompany("MainDab Ministry of Infrastructure and Transportation")]
+[assembly: AssemblyProduct("MainDab")]
+[assembly: AssemblyCopyright("")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 

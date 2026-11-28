@@ -1,22 +1,12 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
-using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using WpfAnimatedGif;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 using System.Net.Http;
 using System.Diagnostics;
 using System.ComponentModel;
@@ -130,17 +120,17 @@ namespace MainDab_Bootstrapper
             await Task.Delay(1000);
  
             Move(MainDabIcon, MainDabIcon.Margin, new Thickness(127.2, 0, -0.8, 0), 0.5);
-            Move(MainDabTitle, MainDabTitle.Margin, new Thickness(0, 189, 0, 0), 0.6);
-            Scaling(MainDabIcon, 1, 0.79, 0.5);
+            Move(MainDabTitle, MainDabTitle.Margin, new Thickness(0, 200, 0, 0), 0.6);
+            Scaling(MainDabIcon, 1, 0.67, 0.5);
             Fade(MainDabTitle, 0, 1, 0.5);
 
             await Task.Delay(1500);
 
-            Move(MainDabTitle, MainDabTitle.Margin, new Thickness(0, 203, 0, 0), 0.6);
+            Move(MainDabTitle, MainDabTitle.Margin, new Thickness(0, 230, 0, 0), 0.6);
             Move(MainDabIcon, MainDabIcon.Margin, new Thickness(127.2, 0, 53.2, 0), 0.5);
             Fade(MainDabIcon, 1, 0, 0.5);
             Fade(MainDabTitle, 1, 0, 0.5);
-            Scaling(MainDabIcon, 0.79, 0.89, 0.5);
+            Scaling(MainDabIcon, 0.67, 0.89, 0.5);
 
             await Task.Delay(1000);
 

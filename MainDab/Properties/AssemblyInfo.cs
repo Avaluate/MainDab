@@ -8,11 +8,11 @@ using System.Windows;
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
 [assembly: AssemblyTitle("MainDab")]
-[assembly: AssemblyDescription("A keyless Roblox exploit made by Main_EX#3898 @ discord.io/maindab")]
+[assembly: AssemblyDescription("MainDab is a Roblox development utility developed by the MainDab MIT")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("MainDab")]
-[assembly: AssemblyProduct("MainDab Roblox Exploit")]
-[assembly: AssemblyCopyright("Copyright © 2023")]
+[assembly: AssemblyCompany("MainDab Ministry of Infrastructure and Transportation")]
+[assembly: AssemblyProduct("MainDab")]
+[assembly: AssemblyCopyright("")]
 [assembly: AssemblyTrademark("MainDab")]
 [assembly: AssemblyCulture("")]
 
