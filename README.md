@@ -18,7 +18,9 @@ MainDab can be found in [releases](https://github.com/Avaluate/MainDab/releases)
 Alternatively, MainDab can be compiled from source.
 
 ## Status of MainDab
-> "The MainDab Ministry of Transportation continues to deliver on MainDab's original promise of a transparent Roblox executor frontend, without adverts and malware, even after the MainDab Roblox Executor officially discontinued in 2023".
+<p align="center">
+<a title="Download MainDab"><img alt="Download MainDab" src="./Cover/Quotation.png" width=640 height=360></a>
+</p>
 
 Due to Roblox updates, MainDab solely utilises the [WeAreDevs API](https://wearedevs.net/d/Exploit%20API), also known as Xeno. This makes MainDab a more functional version of WRD's [JJSploit](https://wearedevs.net/d/JJSploit). MainDab was previously discontinued on April 2023, before a partial resurrection on June 2025.
 
